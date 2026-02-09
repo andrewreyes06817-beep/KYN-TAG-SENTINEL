@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KYN | Safety for Everyone</title>
+    <!-- Tailwind for Professional Styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Outfit', sans-serif; background-color: #F8F5F0; color: #1A2F1A; }
+        .glass { background: rgba(255, 255, 255, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.3); }
+        .sage-bg { background-color: #2D5A27; }
+        .sage-text { color: #2D5A27; }
+        .loader { border-top-color: #2D5A27; animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- LOADING OVERLAY -->
+    <div id="loadingOverlay" class="fixed inset-0 bg-white z-50 flex items-center justify-center hidden">
+        <div class="loader ease-linear rounded-full border-4 border-t-4 border-gray-200 h-12 w-12"></div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div class="w-full max-w-md">
+        
+        <!-- LOGO -->
+        <div class="flex items-center justify-center gap-2 mb-10">
+            <div class="sage-bg text-white w-10 h-10 flex items-center justify-center rounded-xl font-bold text-xl shadow-lg">K</div>
+            <h1 class="text-2xl font-bold tracking-tight sage-text">KYN</h1>
+        </div>
+
+        <!-- SEARCH / LANDING VIEW -->
+        <div id="searchView">
+            <div class="text-center mb-8">
+                <h2 class="text-5xl font-extrabold mb-4 leading-tight">Safety for <span class="sage-text">Everyone.</span></h2>
+                <p class="text-gray-500 text-lg">Instant identification and emergency contact for your loved ones.</p>
+            </div>
+
+            <div class="relative mb-10 group">
+                <input type="text" id="tagInput" placeholder="Enter Tag ID (e.g. KIN-123)" 
+                       class="w-full p-6 rounded-2xl shadow-xl border-none focus:ring-4 focus:ring-green-100 outline-none transition-all text-lg">
+                <button onclick="handleManualSearch()" class="absolute right-3 top-3 sage-bg text-white p-4 rounded-xl hover:opacity-90 transition-all shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+                <div class="glass p-6 rounded-3xl text-center shadow-sm">
+                    <div class="text-blue-500 text-2xl mb-2">🛡️</div>
+                    <p class="font-bold text-sm uppercase tracking-wider text-gray-400">Secure Data</p>
+                </div>
+                <div class="glass p-6 rounded-3xl text-center shadow-sm">
+                    <div class="text-red-500 text-2xl mb-2">❤️</div>
+                    <p class="font-bold text-sm uppercase tracking-wider text-gray-400">Instant Care</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PROFILE VIEW (HIDDEN BY DEFAULT) -->
+        <div id="profileView" class="hidden animate-in fade-in zoom-in duration-300">
+            <div class="glass rounded-[40px] p-8 text-center shadow-2xl relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-full h-2 sage-bg"></div>
+                <img id="displayPhoto" src="" class="w-32 h-32 rounded-full mx-auto mb-6 object-cover border-4 border-white shadow-lg">
+                <h2 id="displayName" class="text-3xl font-extrabold mb-2 uppercase italic">---</h2>
+                <p id="displayMsg" class="text-gray-500 mb-8 italic">"If found, please help me reach my family."</p>
+                
+                <div class="space-y-4">
+                    <a id="callBtn" href="#" class="btn flex items-center justify-center gap-3 w-full sage-bg text-white p-5 rounded-2xl font-bold text-lg shadow-lg hover:scale-[1.02] transition-transform">
+                        <span>📞 CALL FAMILY</span>
+                    </a>
+                    <button onclick="sendLocation()" class="flex items-center justify-center gap-3 w-full bg-blue-500 text-white p-5 rounded-2xl font-bold text-lg shadow-lg hover:scale-[1.02] transition-transform">
+                        <span>📍 SEND LOCATION</span>
+                    </button>
+                    <div id="medSection" class="bg-red-50 p-4 rounded-2xl border border-red-100 text-left">
+                        <p class="text-red-600 font-bold text-xs uppercase mb-1 tracking-widest">Medical Alert</p>
+                        <p id="displayMed" class="text-red-900 font-medium">No allergies reported.</p>
+                    </div>
+                </div>
+                
+                <button onclick="window.location.reload()" class="mt-8 text-gray-400 text-sm font-bold uppercase tracking-widest hover:text-gray-600">← Back to Search</button>
+            </div>
+        </div>
+
+        <!-- NOT ACTIVATED VIEW (HIDDEN BY DEFAULT) -->
+        <div id="setupView" class="hidden text-center glass rounded-[40px] p-10 shadow-xl">
+            <div class="text-6xl mb-6">🌱</div>
+            <h2 class="text-3xl font-bold mb-4">New KYN-TAG</h2>
+            <p class="text-gray-500 mb-8 text-lg">This tag is ready to be yours. Activate it now to secure your belongings.</p>
+            <a id="setupLink" href="#" class="block w-full bg-black text-white p-5 rounded-2xl font-bold text-lg shadow-xl hover:opacity-80 transition-all">ACTIVATE NOW</a>
+        </div>
+
+    </div>
+
+    <p class="mt-12 text-[10px] text-gray-400 font-bold tracking-[0.3em] uppercase">Powered by KIN Safety Systems</p>
+
+    <script>
+        // YOUR DATABASE LINK
+        const CSV_LINK = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQZ8RvtMqrdiWEHjNHTSq-hgcqIP6TTS-yfYQPcpJfgnwwHOuu2TX4UWt-CdYZzCjXRwVkEdAMOzXrx/pub?gid=0&single=true&output=csv";
+        const TALLY_URL = "https://tally.so/r/lbO44o"; // Your Tally ID
+
+        // SECURITY: Sanitization
+        function clean(str) {
+            let div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        async function handleManualSearch() {
+            const id = document.getElementById('tagInput').value.trim();
+            if(!id) return alert("Please enter a Tag ID.");
+            fetchAndRender(id);
+        }
+
+        async function fetchAndRender(targetId) {
+            document.getElementById('loadingOverlay').classList.remove('hidden');
+            
+            try {
+                const res = await fetch(CSV_LINK + '&cache=' + new Date().getTime());
+                const data = await res.text();
+                const rows = data.split("\n").map(r => r.split(","));
+                
+                // Search for ID in Column A
+                const user = rows.find(row => row[0].trim().toLowerCase() === targetId.toLowerCase());
+
+                document.getElementById('loadingOverlay').classList.add('hidden');
+
+                if (!user) {
+                    alert("Tag ID not found. Check spelling.");
+                    return;
+                }
+
+                // HIDE LANDING
+                document.getElementById('searchView').classList.add('hidden');
+
+                const name = user[1]?.trim();
+                if (name && name !== "") {
+                    // SHOW PROFILE
+                    document.getElementById('profileView').classList.remove('hidden');
+                    document.getElementById('displayName').innerText = clean(user[1]);
+                    document.getElementById('displayPhoto').src = user[3] || "https://via.placeholder.com/150";
+                    document.getElementById('displayMsg').innerText = `"${clean(user[4] || 'If found, please help me reach my family.')}"`;
+                    document.getElementById('displayMed').innerText = clean(user[5] || 'No critical info.');
+                    document.getElementById('callBtn').href = "tel:" + user[2];
+                    window.currentPhone = user[2];
+                } else {
+                    // SHOW SETUP
+                    document.getElementById('setupView').classList.remove('hidden');
+                    document.getElementById('setupLink').href = `${TALLY_URL}?id=${targetId}`;
+                }
+            } catch (e) {
+                alert("Connection failed. Please check internet.");
+                document.getElementById('loadingOverlay').classList.add('hidden');
+            }
+        }
+
+        function sendLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(pos => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    const map = `https://www.google.com/maps?q=${lat},${lng}`;
+                    const waLink = `https://wa.me/${window.currentPhone}?text=I found your loved one/item. Current location: ${map}`;
+                    window.location.href = waLink;
+                }, () => alert("Enable GPS to share location."));
+            }
+        }
+
+        // AUTO-INIT ON SCAN
+        window.onload = () => {
+            const params = new URLSearchParams(window.location.search);
+            const scanId = params.get('id');
+            if(scanId) {
+                fetchAndRender(scanId);
+            }
+        };
+    </script>
+</body>
+</html>
